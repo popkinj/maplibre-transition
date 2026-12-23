@@ -110,6 +110,11 @@ paint: {
 }
 ```
 
+An explicit first value is where the feature starts, whatever the layer draws it at. It is
+written at once, so with a `delay` the feature waits at that value. The exception is a
+feature that has already been animated: see
+[Interrupting a Running Transition](#interrupting-a-running-transition).
+
 ### Using `null` as Start Value
 
 Use `null` as the first value to animate from the current state. This avoids manual state tracking:

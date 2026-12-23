@@ -118,6 +118,27 @@ test.describe('Transition interruption & concurrency', () => {
     expect(r.after).toBe(0);
   });
 
+  test('an explicit start is taken literally on a feature that has never been animated', async ({ page }) => {
+    const r = await page.evaluate(async () => {
+      const h: any = window.__testHooks;
+      // The layer draws radius 10. Feature 4 has no state yet: it must go straight
+      // from 30 to 20, without a detour through 10.
+      const before = h.state(4)['circle-radius'];
+      h.transition(4, { duration: 300, delay: 100, ease: 'linear', paint: { 'circle-radius': [30, 20] } });
+      const seen = [h.state(4)['circle-radius']];
+      while (h.getTransitionCount() > 0) {
+        await new Promise((x) => requestAnimationFrame(x));
+        seen.push(h.state(4)['circle-radius']);
+      }
+      return { before, first: seen[0], min: Math.min(...seen), last: seen[seen.length - 1] };
+    });
+
+    expect(r.before).toBeUndefined();
+    expect(r.first).toBe(30);
+    expect(r.min).toBe(20);
+    expect(r.last).toBe(20);
+  });
+
   test('onStart and onComplete each fire exactly once', async ({ page }) => {
     const r = await page.evaluate(async () => {
       const h: any = window.__testHooks;

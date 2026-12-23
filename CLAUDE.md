@@ -124,7 +124,7 @@ reintroduce a per-feature rAF.
 - **Color interpolation** - `getColorInterpolator()` detects color values and interpolates them **in sRGB** via `interpolateRgb`, with per-segment interpolators precomputed once per call. There is no HSL or LAB path: `d3-color`'s `rgb()` never returns `null` (it returns an `Rgb` with `NaN` channels), so those branches were unreachable dead code and have been deleted. `hsl(...)` input still *parses*; it just interpolates in sRGB like everything else. Unparseable strings (e.g. CSS `lab()`) are rejected by a `Number.isNaN` guard.
 - **Multi-property transitions** - Supports transitioning multiple paint properties simultaneously with shared duration/easing
 - **Multi-breakpoint support** - Arrays with 3+ values create piecewise interpolations (e.g., `[0, 10, 5, 15]` transitions through all values)
-- **`[null, target]`** - A `null` start resolves to the feature's current state, falling back to the layer's paint fallback. **Always use it to re-trigger mid-flight** — an explicit start (`[0, 60]` on a feature currently at 45) produces a three-stop scale that visibly dives to 0 first.
+- **`[null, target]`** - A `null` start resolves to the feature's current state, falling back to the layer's paint fallback. That fallback is used for nothing else: an explicit start on a feature with no live state is taken as given. **Always use `null` to re-trigger mid-flight** — an explicit start (`[0, 60]` on a feature currently at 45) produces a three-stop scale that visibly dives to 0 first.
 - **Paint ownership** - Once the plugin has transitioned a `(layer, paint-property)` pair, that property is a `coalesce` expression it owns. **Never call `setPaintProperty` on it** — animate it with `map.transition()`. This is what makes the theme swap safe.
 - **Transition reversal** - `reverseScale()` was **removed in 3.0.0**. It called `.domain()` on the sampler it was handed, and since the scheduler rewrite samplers are plain `(t) => value` functions — so it threw on every sampler the plugin creates and could not have had a working caller. It was also the sole importer of `d3-scale`; deleting it dropped d3-scale/d3-array/d3-format from the bundle (26.7KB → 15.9KB). Interruption is handled by starting a fresh transition from the current feature-state value.
 
@@ -220,6 +220,7 @@ Unit tests use Vitest with jsdom environment:
 - `colorInterpolator.test.ts` - Tests for color format detection and interpolation
 - `easing.test.ts` - Tests for all 9 easing function mappings
 - `sampler.test.ts` - Tests for `createNumericSampler`: piecewise breakpoints, easing, clamping
+- `startValue.test.ts` - Where a transition starts, on a fake map: explicit, `null`, with and without live state
 
 ### E2E Tests (tests/e2e/)
 

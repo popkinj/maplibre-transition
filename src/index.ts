@@ -498,9 +498,19 @@ export function init(map: MapLibreMap): void {
           : undefined;
       const defaultValue = scalarDefault !== undefined ? scalarDefault : firstNonNull;
 
+      // Where the feature is now. If it has been animated before, that is its
+      // live state. If it hasn't, an explicit first value is where the caller says
+      // it starts, and the paint fallback only stands in for a leading `null`.
+      // (Using the fallback for both put it in front of the explicit start:
+      // [1, 0.3] over a fallback of 0 ran as [0, 1, 0.3].)
+      const explicitStart = values[0] !== null && values[0] !== undefined;
       const featureStateValue = currentFeatureState[style];
       const startValue =
-        featureStateValue !== undefined ? featureStateValue : defaultValue;
+        featureStateValue !== undefined
+          ? featureStateValue
+          : explicitStart
+            ? values[0]
+            : defaultValue;
       startValues[i] = startValue as string | number | undefined;
 
       if (startValue !== undefined && startValue !== null) {
@@ -571,6 +581,7 @@ export function init(map: MapLibreMap): void {
       } else {
         // Only prepend the current value if it actually differs from the
         // explicit first value, so the user's own start value isn't duplicated.
+        // It can only differ on a feature with live state (see step 1).
         const startsDifferent =
           startValue !== undefined &&
           startValue !== null &&

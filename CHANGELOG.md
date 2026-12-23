@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **An explicit start value is now where a never-animated feature starts.** The layer's
+  own paint value was treated as the feature's current value, written to it at once and
+  put in front of the start, so `'circle-radius': [0, 20]` on a layer drawn at 8 ran as
+  `[8, 0, 20]`: it dived to 0, then grew, with the stops paced for three values instead
+  of two. With a `delay`, the feature sat at the layer's value until its turn came.
+  Now it is written at 0 straight away and goes to 20.
+
+  It showed worst where you write the `coalesce` yourself with the state as a *scale* of a
+  data-driven value. The outer fallback is then not in the state's units at all, and
+  `[1, 0.3]` over a fallback of 0 blinked the feature out before fading it.
+
+  Unchanged: `null` still resolves to the live value, or the layer's paint value if there
+  is none; and an explicit start on a feature that *has* been animated still gets the live
+  value in front of it, which is why `[null, target]` is the way to re-trigger.
+
 ## [3.0.0] - 2026-07-14
 
 ### Removed (breaking)
