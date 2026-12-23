@@ -595,18 +595,23 @@ export function init(map: MapLibreMap): void {
       }
 
       let sample: Sampler;
+      // The last value itself, not sample(end): (end - start) / duration can round
+      // to just under 1, and leave a feature at 11.999999999999995 instead of 12.
+      let final: number | string;
       const colorInterpolator = getColorInterpolator(effectiveValues);
       if (colorInterpolator) {
         sample = (t: number) => {
           const progress = duration > 0 ? clamp01((t - start) / duration) : 1;
           return colorInterpolator(easeFn(progress));
         };
+        final = colorInterpolator(1);
       } else {
         const numericValues: number[] = new Array(effectiveValues.length);
         for (let k = 0; k < effectiveValues.length; k++) {
           numericValues[k] = Number(effectiveValues[k]);
         }
         sample = createNumericSampler(numericValues, start, duration, easeFn);
+        final = numericValues[numericValues.length - 1];
       }
 
       channels[i] = {
@@ -615,7 +620,7 @@ export function init(map: MapLibreMap): void {
         sample,
         start,
         end,
-        final: sample(end),
+        final,
         begun: false,
         group,
       };

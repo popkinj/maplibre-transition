@@ -144,6 +144,18 @@ describe('start value', () => {
     });
   });
 
+  it('ends exactly on the target, whatever the clock reads when it is called', () => {
+    // (start + duration - start) / duration can come out just under 1
+    for (let i = 0; i < 500; i++) {
+      now = 1000 + i * 7.3137;
+      const map = fakeMap({ 'circle-radius': 3 });
+      init(map);
+      map.transition(feature, { duration: 300, delay: i * 0.77, paint: { 'circle-radius': [null, 12] } });
+      advance(now + 1000, 100);
+      expect(map.state[1]['circle-radius']).toBe(12);
+    }
+  });
+
   it('explicit, mid-flight: the live value goes in front, as documented', () => {
     const map = fakeMap({ 'circle-radius': 8 });
     init(map);

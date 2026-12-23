@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is none; and an explicit start on a feature that *has* been animated still gets the live
   value in front of it, which is why `[null, target]` is the way to re-trigger.
 
+- **A transition ends exactly on its target.** The end value was sampled at
+  `(end - start) / duration`, which floating point can leave just under 1, so a feature
+  could come to rest at `11.999999999999995` instead of `12`. Invisible, but it broke `===`
+  checks, and made `engine-perf.spec.ts` fail now and then.
+
 ## [3.0.0] - 2026-07-14
 
 ### Removed (breaking)
